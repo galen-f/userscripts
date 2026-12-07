@@ -12,7 +12,7 @@ Opens the Following feed by default and hides sponsored posts, suggested posts, 
 - Open Following feed by default
 - Hide suggested & sponsored posts
 - Hide "Suggested for you" boxes
-- Block the Reels section — hides Reels in the menu and sends the Reels page (`/reels/`) back to your feed. A single reel someone sends you (`/reel/…`) still opens, and reels posted by people you follow still show in your feed.
+- Block the Reels section — hides Reels in the menu and sends the Reels tab (`/reels/`) back to your feed. Reels posted by people you follow still show in your feed, and a reel you open from your feed or that someone sends you still plays.
 - Debug mode — outlines what would be hidden, with the reason, instead of hiding it
 
 If Instagram changes its wording or your Instagram isn't in English, edit the label lists near the top of the script.

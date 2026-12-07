@@ -47,11 +47,13 @@
   }
 
   // ---- 1b. Block the Reels section -----------------------------------
-  // The Reels tab lives at /reels/ (and /reels/<id>/ as you scroll it).
-  // A single reel someone sends you is /reel/<id>/ (no "s") and is left
-  // alone, like a linked post.
+  // The Reels tab opens at the bare /reels/ and then, within a second,
+  // switches the address to the first reel (/reels/<id>/). Reels in your
+  // feed and reels people send you also link to /reels/<id>/ or /reel/<id>/,
+  // so only the bare /reels/ page and the Reels menu link are blocked. A
+  // reel you open from your feed or a message plays as normal.
   const REELS_LINK = 'a[href="/reels/"], a[href="/reels"]';
-  const isReelsSection = (pathname) => /^\/reels(\/|$)/.test(pathname);
+  const isReelsSection = (pathname) => /^\/reels\/?$/.test(pathname);
   const feedUrl = () => (settings.forceFollowing ? '/?variant=following' : '/');
 
   function leaveReels() {
@@ -71,7 +73,8 @@
   }, true);
 
   // Instagram is a single-page app: clicking "Home" changes the URL without
-  // reloading, so watch for URL changes.
+  // reloading, so watch for URL changes. Checked often, because Instagram
+  // only stays on the bare /reels/ for a moment.
   let lastHref = location.href;
   setInterval(() => {
     if (location.href !== lastHref) {
@@ -80,7 +83,7 @@
       leaveReels();
       schedule();
     }
-  }, 400);
+  }, 150);
 
   // ---- 2. Hiding -------------------------------------------------------
   const style = document.createElement('style');
