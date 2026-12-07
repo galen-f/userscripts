@@ -46,6 +46,30 @@
     }
   }
 
+  // ---- 1b. Block the Reels section -----------------------------------
+  // The Reels tab lives at /reels/ (and /reels/<id>/ as you scroll it).
+  // A single reel someone sends you is /reel/<id>/ (no "s") and is left
+  // alone, like a linked post.
+  const REELS_LINK = 'a[href="/reels/"], a[href="/reels"]';
+  const isReelsSection = (pathname) => /^\/reels(\/|$)/.test(pathname);
+  const feedUrl = () => (settings.forceFollowing ? '/?variant=following' : '/');
+
+  function leaveReels() {
+    if (!settings.blockReels) return;
+    if (isReelsSection(location.pathname)) location.replace(feedUrl());
+  }
+
+  // Catch clicks on the Reels link before Instagram starts playing reels.
+  document.addEventListener('click', (e) => {
+    if (!settings.blockReels) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest && e.target.closest('a[href]');
+    if (!link || !isReelsSection(new URL(link.href, location.href).pathname)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    location.assign(feedUrl());
+  }, true);
+
   // Instagram is a single-page app: clicking "Home" changes the URL without
   // reloading, so watch for URL changes.
   let lastHref = location.href;
@@ -53,6 +77,7 @@
     if (location.href !== lastHref) {
       lastHref = location.href;
       redirectToFollowing();
+      leaveReels();
       schedule();
     }
   }, 400);
@@ -80,6 +105,14 @@
       font: 600 12px/1.4 system-ui, sans-serif;
       padding: 2px 8px; border-radius: 4px;
     }
+    html[data-igfo-reels]:not([data-igfo-debug]) :is(${REELS_LINK}) {
+      display: none !important;
+    }
+    html[data-igfo-reels][data-igfo-debug] :is(${REELS_LINK}) {
+      outline: 3px solid #e11d48 !important;
+      outline-offset: -3px;
+      opacity: .45;
+    }
   `;
   (document.head || root).appendChild(style);
 
@@ -92,6 +125,7 @@
   function applyFlags() {
     setFlag('posts', settings.hidePosts);
     setFlag('boxes', settings.hideSuggestionBoxes);
+    setFlag('reels', settings.blockReels);
     setFlag('debug', settings.debug);
   }
   applyFlags(); // defaults for now, the saved settings follow in a moment
@@ -195,6 +229,7 @@
   chrome.storage.sync.get(SETTING_DEFAULTS).then((saved) => {
     Object.assign(settings, saved);
     applyFlags();
+    leaveReels();
     redirectToFollowing();
     schedule();
   });
@@ -205,6 +240,7 @@
       if (key in settings) settings[key] = newValue ?? SETTING_DEFAULTS[key];
     }
     applyFlags();
+    if (changes.blockReels) leaveReels();
     schedule(); // a filter that was off may need to start marking now
   });
 })();

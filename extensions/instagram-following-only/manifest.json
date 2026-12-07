@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Instagram: Following Only",
-  "version": "1.0.0",
-  "description": "Opens the Following feed by default and hides suggested posts, sponsored posts and \"Suggested for you\" boxes on instagram.com.",
+  "version": "1.1.0",
+  "description": "Opens the Following feed by default and hides suggested posts, sponsored posts, \"Suggested for you\" boxes and the Reels section on instagram.com.",
   "homepage_url": "https://github.com/galen-f/userscripts",
   "permissions": ["storage"],
   "icons": {

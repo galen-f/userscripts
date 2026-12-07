@@ -6,12 +6,13 @@ Personal userscripts for [Tampermonkey](https://www.tampermonkey.net/) / [Violen
 
 ### Instagram: Following Only — `instagram-following-only.user.js`
 
-Opens the Following feed by default and hides sponsored posts, suggested posts and "Suggested for you" boxes on instagram.com. Purely cosmetic: it only hides things in your browser and sends nothing to Instagram.
+Opens the Following feed by default and hides sponsored posts, suggested posts, "Suggested for you" boxes and the Reels section on instagram.com. Purely cosmetic: it only hides things in your browser and sends nothing to Instagram.
 
 **Toggles** (userscript manager menu → this script):
 - Open Following feed by default
 - Hide suggested & sponsored posts
 - Hide "Suggested for you" boxes
+- Block the Reels section — hides Reels in the menu and sends the Reels page (`/reels/`) back to your feed. A single reel someone sends you (`/reel/…`) still opens, and reels posted by people you follow still show in your feed.
 - Debug mode — outlines what would be hidden, with the reason, instead of hiding it
 
 If Instagram changes its wording or your Instagram isn't in English, edit the label lists near the top of the script.

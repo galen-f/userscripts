@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Instagram: Following Only
 // @namespace    igfo.local
-// @version      1.0.0
-// @description  Opens the Following feed by default and hides suggested posts, sponsored posts and "Suggested for you" boxes on instagram.com. Purely cosmetic: it only hides things in your browser.
+// @version      1.1.0
+// @description  Opens the Following feed by default and hides suggested posts, sponsored posts, "Suggested for you" boxes and the Reels section on instagram.com. Purely cosmetic: it only hides things in your browser.
 // @match        https://www.instagram.com/*
 // @run-at       document-start
 // @noframes
@@ -27,6 +27,7 @@
     forceFollowing:       GM_getValue('forceFollowing', true),       // open the Following feed instead of the algorithmic one
     hidePosts:            GM_getValue('hidePosts', true),            // hide sponsored / suggested / not-followed posts in the feed
     hideSuggestionBoxes:  GM_getValue('hideSuggestionBoxes', true),  // hide "Suggested for you" account boxes (feed + sidebar)
+    blockReels:           GM_getValue('blockReels', true),           // hide Reels in the menu and send the Reels page back to the feed
     debug:                GM_getValue('debug', false),               // outline things in red instead of hiding them
   };
 
@@ -60,6 +61,7 @@
   addToggle('forceFollowing',      'Open Following feed by default');
   addToggle('hidePosts',           'Hide suggested & sponsored posts');
   addToggle('hideSuggestionBoxes', 'Hide "Suggested for you" boxes');
+  addToggle('blockReels',          'Block the Reels section');
   addToggle('debug',               'Debug mode (outline instead of hide)');
 
   // ---- 1. Always land on the Following feed --------------------------
@@ -75,6 +77,31 @@
   }
   redirectToFollowing();
 
+  // ---- 1b. Block the Reels section -----------------------------------
+  // The Reels tab lives at /reels/ (and /reels/<id>/ as you scroll it).
+  // A single reel someone sends you is /reel/<id>/ (no "s") and is left
+  // alone, like a linked post.
+  const REELS_LINK = 'a[href="/reels/"], a[href="/reels"]';
+  const isReelsSection = (pathname) => /^\/reels(\/|$)/.test(pathname);
+  const feedUrl = () => (settings.forceFollowing ? '/?variant=following' : '/');
+
+  function leaveReels() {
+    if (!settings.blockReels) return;
+    if (isReelsSection(location.pathname)) location.replace(feedUrl());
+  }
+  leaveReels();
+
+  // Catch clicks on the Reels link before Instagram starts playing reels.
+  document.addEventListener('click', (e) => {
+    if (!settings.blockReels) return;
+    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest && e.target.closest('a[href]');
+    if (!link || !isReelsSection(new URL(link.href, location.href).pathname)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    location.assign(feedUrl());
+  }, true);
+
   // Instagram is a single-page app: clicking "Home" changes the URL without
   // reloading, so watch for URL changes.
   let lastHref = location.href;
@@ -82,6 +109,7 @@
     if (location.href !== lastHref) {
       lastHref = location.href;
       redirectToFollowing();
+      leaveReels();
       schedule();
     }
   }, 400);
@@ -103,6 +131,11 @@
       padding: 2px 8px; border-radius: 4px;
     }
   `);
+  if (settings.blockReels) {
+    GM_addStyle(settings.debug
+      ? `:is(${REELS_LINK}) { outline: 3px solid #e11d48 !important; outline-offset: -3px; opacity: .45; }`
+      : `:is(${REELS_LINK}) { display: none !important; }`);
+  }
 
   let hiddenCount = 0;
   function hide(el, reason) {
